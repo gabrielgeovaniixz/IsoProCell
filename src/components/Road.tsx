@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { route } from "@/lib/site";
@@ -11,8 +11,8 @@ import { MaskTitle, Rule } from "./motion";
 const INPUT = [0, 0.1, 0.22, 0.32, 0.44, 0.54, 0.66, 0.76, 0.88, 1];
 const STOPS = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
 
-function Van({ pos }: { pos: MotionValue<number> }) {
-  const spin = useTransform(pos, (p) => p * 1440);
+function Van({ pos, drive }: { pos: MotionValue<number>; drive: MotionValue<number> }) {
+  const spin = useTransform(() => pos.get() * 1440 + drive.get() * 540);
   const door = useTransform(pos, [2.75, 3, 3.2, 3.5], [0, -74, -74, 0]);
   const wheel = (cx: number) => (
     <g>
@@ -62,18 +62,23 @@ function Sign({ i }: { i: number }) {
   );
 }
 
+/**
+ * Tudo aqui segue o dedo: nada se move sozinho. Por decisão do cliente, a cena é a mesma
+ * em todos os aparelhos, inclusive com "reduzir movimento" ligado.
+ */
 export function Road() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const raw = useTransform(scrollYProgress, INPUT, STOPS);
-  const parked = useMotionValue(0);
   const pos = useSpring(raw, { stiffness: 140, damping: 32 });
+  const drive = useSpring(scrollYProgress, { stiffness: 140, damping: 32 });
+  const vanX = useTransform(drive, (p) => `calc(var(--curso) * ${p})`);
   const world = useTransform(pos, (p) => `${p * -100}vw`);
   const far = useTransform(pos, (p) => `${p * -14}vw`);
   const title = [{ text: "Do defeito à entrega,", className: "font-extralight" }, { text: "cinco paradas", className: "font-black" }];
   return (
-    <section ref={ref} aria-label="Etapas do atendimento" className="relative h-[480svh] bg-linear-to-b from-claro to-[#a9c8ee] motion-reduce:h-auto">
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden motion-reduce:hidden">
+    <section ref={ref} aria-label="Etapas do atendimento" className="relative h-[480svh] bg-linear-to-b from-claro to-[#a9c8ee]">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
         <div className="wrap pt-24"><MaskTitle className="text-[clamp(2.4rem,4.6vw,4.75rem)]" lines={title} /></div>
         <motion.div className="absolute bottom-[24svh] left-0 h-[22svh] opacity-45" style={{ x: far }}><Skyline /></motion.div>
         <motion.ol className="absolute bottom-[24svh] left-0 flex" style={{ x: world }}>
@@ -89,16 +94,7 @@ export function Road() {
         <div className="absolute inset-x-0 bottom-0 h-[24svh] overflow-hidden border-t-4 border-grafite bg-asfalto">
           <motion.div aria-hidden className="absolute left-0 top-[58%] h-2 w-[500vw]" style={{ x: world, backgroundImage: "repeating-linear-gradient(90deg,var(--verde) 0 90px,transparent 90px 160px)" }} />
         </div>
-        <div className="absolute bottom-[14svh] left-[5vw] w-[min(58vw,27rem)] lg:left-[7vw] lg:w-[min(34vw,32rem)]"><Van pos={pos} /></div>
-      </div>
-      <div className="wrap hidden py-24 motion-reduce:block">
-        <MaskTitle className="text-[clamp(2.4rem,4.6vw,4.75rem)]" lines={title} />
-        {/* Sem animação, o carro fica estacionado na estrada, acima das placas. */}
-        <div className="relative mb-12 mt-10 pb-8">
-          <div aria-hidden className="absolute inset-x-[calc(50%-50vw)] bottom-0 h-20 border-t-4 border-grafite bg-asfalto"><div className="absolute inset-x-0 bottom-3 h-2" style={{ backgroundImage: "repeating-linear-gradient(90deg,var(--verde) 0 90px,transparent 90px 160px)" }} /></div>
-          <div className="relative w-[min(72vw,30rem)]"><Van pos={parked} /></div>
-        </div>
-        <ol className="grid gap-6 lg:grid-cols-2">{route.map((s, i) => <li key={s.name}><Sign i={i} /></li>)}</ol>
+        <motion.div className="absolute bottom-[14svh] left-[4vw] w-[min(58vw,27rem)] [--curso:34vw] lg:left-[4vw] lg:w-[min(34vw,32rem)] lg:[--curso:22vw]" style={{ x: vanX }}><Van pos={pos} drive={drive} /></motion.div>
       </div>
       <div className="absolute inset-x-0 bottom-0"><Rule /></div>
     </section>

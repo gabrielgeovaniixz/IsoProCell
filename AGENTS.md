@@ -5,6 +5,7 @@ Assistência de celular móvel em Sobradinho e Planaltina, DF. A ideia do site: 
 ## Stack
 - Next.js (App Router), TypeScript, Tailwind CSS v4 e `framer-motion`.
 - O app fica dentro de `<MotionConfig reducedMotion="user">` (`src/components/motion.tsx`).
+- Exceção pedida pelo cliente: a estrada (`Road.tsx`) anda com a rolagem em todos os aparelhos, mesmo com "reduzir movimento" ligado.
 - Tailwind v4: `@tailwindcss/postcss` em `postcss.config.mjs`; `@import "tailwindcss"` e `@theme inline` em `src/app/globals.css`.
 - Todo dado da marca mora em `src/lib/site.ts`. Não escreva telefone, preço ou nome direto no componente.
 - `vercel.json` fixa o framework como Next.js, porque o site anterior era HTML estático.
