@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import type { MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { route } from "@/lib/site";
@@ -66,6 +66,7 @@ export function Road() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const raw = useTransform(scrollYProgress, INPUT, STOPS);
+  const parked = useMotionValue(0);
   const pos = useSpring(raw, { stiffness: 140, damping: 32 });
   const world = useTransform(pos, (p) => `${p * -100}vw`);
   const far = useTransform(pos, (p) => `${p * -14}vw`);
@@ -77,7 +78,7 @@ export function Road() {
         <motion.div className="absolute bottom-[24svh] left-0 h-[22svh] opacity-45" style={{ x: far }}><Skyline /></motion.div>
         <motion.ol className="absolute bottom-[24svh] left-0 flex" style={{ x: world }}>
           {route.map((s, i) => (
-            <li key={s.name} className="flex w-screen shrink-0 justify-center lg:justify-end lg:pr-[9vw]">
+            <li key={s.name} className="flex w-screen shrink-0 items-end justify-center lg:justify-end lg:pr-[9vw]">
               <div className="flex flex-col items-center">
                 <Sign i={i} />
                 <div aria-hidden className="flex h-[16svh] w-2/3 justify-between lg:h-[13svh]"><span className="w-2.5 bg-cinza" /><span className="w-2.5 bg-cinza" /></div>
@@ -91,7 +92,12 @@ export function Road() {
         <div className="absolute bottom-[14svh] left-[5vw] w-[min(58vw,27rem)] lg:left-[7vw] lg:w-[min(34vw,32rem)]"><Van pos={pos} /></div>
       </div>
       <div className="wrap hidden py-24 motion-reduce:block">
-        <MaskTitle className="mb-12 text-[clamp(2.4rem,4.6vw,4.75rem)]" lines={title} />
+        <MaskTitle className="text-[clamp(2.4rem,4.6vw,4.75rem)]" lines={title} />
+        {/* Sem animação, o carro fica estacionado na estrada, acima das placas. */}
+        <div className="relative mb-12 mt-10 pb-8">
+          <div aria-hidden className="absolute inset-x-[calc(50%-50vw)] bottom-0 h-20 border-t-4 border-grafite bg-asfalto"><div className="absolute inset-x-0 bottom-3 h-2" style={{ backgroundImage: "repeating-linear-gradient(90deg,var(--verde) 0 90px,transparent 90px 160px)" }} /></div>
+          <div className="relative w-[min(72vw,30rem)]"><Van pos={parked} /></div>
+        </div>
         <ol className="grid gap-6 lg:grid-cols-2">{route.map((s, i) => <li key={s.name}><Sign i={i} /></li>)}</ol>
       </div>
       <div className="absolute inset-x-0 bottom-0"><Rule /></div>
